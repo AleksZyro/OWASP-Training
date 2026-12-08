@@ -13,5 +13,6 @@ public sealed class ChallengeValidator(ChallengeRegistry registry)
     public int CountIncorrect(string challengeId, IReadOnlyList<string?> answers) =>
         registry.Find(challengeId) is not { } challenge
             ? answers.Count
-            : Enumerable.Range(0, challenge.Questions.Count).Count(index => index >= answers.Count || !StringComparer.Ordinal.Equals(challenge.Questions[index].CorrectOption, answers[index]));
+            : Math.Max(0, answers.Count - challenge.Questions.Count)
+              + Enumerable.Range(0, challenge.Questions.Count).Count(index => index >= answers.Count || !StringComparer.Ordinal.Equals(challenge.Questions[index].CorrectOption, answers[index]));
 }

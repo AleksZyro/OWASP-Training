@@ -57,6 +57,19 @@ public sealed class ChallengeValidatorTests
     }
 
     [Fact]
+    public void Validator_counts_missing_and_surplus_answers()
+    {
+        var validator = new ChallengeValidator(registry);
+        var answers = registry.Find("sql-injection")!.Questions.Select(question => question.CorrectOption).Cast<string?>().ToArray();
+
+        Assert.Equal(0, validator.CountIncorrect("sql-injection", answers));
+        Assert.Equal(1, validator.CountIncorrect("sql-injection", answers[..5]));
+        var surplus = answers.Append("extra").ToArray();
+        Assert.Equal(1, validator.CountIncorrect("sql-injection", surplus));
+        Assert.False(validator.IsSolved("sql-injection", surplus));
+    }
+
+    [Fact]
     public void Questions_have_distinct_options_and_a_course_specific_solution()
     {
         Assert.All(registry.All, challenge =>
